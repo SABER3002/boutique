@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ produit.nom }} – {{ app_name }}{% endblock %}
+{% block content %}
+
+{% set prix_aff = produit.prix_solde if produit.prix_solde else produit.prix %}
+{% set remise = ((produit.prix - produit.prix_solde) / produit.prix * 100)|int if produit.prix_solde else 0 %}
+
+<div class="detail-wrap">
+  <!-- Images -->
+  <div class="detail-images">
+    <div class="detail-main-img">
+      {% if produit.image %}
+      <img id="mainImg" src="{{ url_for('product_image', filename=produit.image) }}" alt="{{ produit.nom }}">
+      {% else %}
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:80px;background:#f1f5f9">📦</div>
+      {% endif %}
+    </div>
+    {% if images_sup %}
+    <div class="detail-thumbs">
+      {% if produit.image %}
+      <div class="detail-thumb active" data-src="{{ url_for('product_image', filename=produit.image) }}">
+        <img src="{{ url_for('product_image', filename=produit.image) }}" alt="Principal">
+      </div>
+      {% endif %}
+      {% for img in images_sup %}
+      <div class="detail-thumb" data-src="{{ url_for('product_image', filename=img) }}">
+        <img src="{{ url_for('product_image', filename=img) }}" alt="Photo {{ loop.index }}">
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Infos -->
+  <div class="detail-info">
+    {% if produit.cat_nom %}<div class="detail-cat">{{ produit.cat_nom }}</div>{% endif %}
+    <h1 class="detail-nom">{{ produit.nom }}</h1>
+
+    <div class="detail-prix-wrap">
+      <div class="detail-prix">{{ "%.2f"|format(prix_aff) }} {{ currency }}</div>
+      {% if produit.prix_solde %}
+      <div class="detail-prix-barre">{{ "%.2f"|format(produit.prix) }}</div>
+      <div class="detail-remise">-{{ remise }}%</div>
+      {% endif %}
+    </div>
+
+    <div>
+      {% if produit.etat == 'en_stock' %}
+      <span class="detail-etat" style="color:var(--success)">✅ En stock</span>
+      {% else %}
+      <span class="detail-etat" style="color:var(--warning)">⏳ En arrivage</span>
+      {% endif %}
+    </div>
+
+    {% if produit.description %}
+    <div class="detail-desc">{{ produit.description }}</div>
+    {% endif %}
+
+    {% if produit.etat == 'en_stock' %}
+    <div class="qty-wrap">
+      <button class="qty-btn" id="btnQtyMinus">−</button>
+      <input class="qty-input" id="qtyInput" type="number" value="1" min="1">
+      <button class="qty-btn" id="btnQtyPlus">+</button>
+    </div>
+    <button class="btn-add-detail btn-add" data-pid="{{ produit.id }}">🛒 Ajouter au panier</button>
+    {% else %}
+    <button class="btn-add-detail" style="background:var(--warning);border:none;border-radius:var(--radius);color:#fff;width:100%;padding:14px;font-weight:800;font-size:16px" disabled>⏳ Disponible bientôt</button>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recommandations -->
+{% if reco %}
+<div class="reco-section">
+  <div class="section-title">💡 Vous pourriez aussi aimer</div>
+  <div class="scroll-reco">
+    {% for p in reco %}{% include 'public/_card.html' %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

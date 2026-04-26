@@ -1,0 +1,82 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Catégories{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h1>🗂 Catégories</h1>
+</div>
+
+<!-- Formulaire Ajout -->
+<div class="form-admin" style="margin-bottom:24px">
+  <h3 style="font-weight:700;margin-bottom:16px">+ Ajouter une catégorie</h3>
+  <form method="post" action="{{ url_for('admin_ajouter_categorie') }}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+    <div class="form-group">
+      <label>Nom *</label>
+      <input type="text" name="nom" placeholder="Ex: Électronique" required>
+    </div>
+    <div class="form-group">
+      <label>Icône</label>
+      <input type="text" name="icone" value="🛍️" style="width:70px">
+    </div>
+    <div class="form-group">
+      <label>Ordre</label>
+      <input type="number" name="ordre" value="0" style="width:70px">
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+  </form>
+</div>
+
+<!-- Liste -->
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Icône</th><th>Nom</th><th>Ordre</th><th>Produits</th><th>Active</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for c in cats %}
+    <tr>
+      <td style="font-size:22px">{{ c.icone }}</td>
+      <td><strong>{{ c.nom }}</strong></td>
+      <td>{{ c.ordre }}</td>
+      <td>{{ c.nb }}</td>
+      <td>{% if c.active %}✅{% else %}❌{% endif %}</td>
+      <td>
+        <button onclick="openModal({{ c.id }},'{{ c.nom }}','{{ c.icone }}',{{ c.ordre }},{{ c.active }})" class="btn btn-secondary btn-sm">✏️ Modifier</button>
+        <form method="post" action="{{ url_for('admin_supprimer_categorie', cid=c.id) }}" style="display:inline" onsubmit="return confirm('Supprimer cette catégorie ?')">
+          <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">Aucune catégorie</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Modifier -->
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:90%;max-width:400px">
+    <h3 style="font-weight:700;margin-bottom:16px">Modifier la catégorie</h3>
+    <form method="post" id="modalForm">
+      <div class="form-group"><label>Nom *</label><input type="text" name="nom" id="mNom" required></div>
+      <div class="form-group"><label>Icône</label><input type="text" name="icone" id="mIcone" style="width:80px"></div>
+      <div class="form-group"><label>Ordre</label><input type="number" name="ordre" id="mOrdre"></div>
+      <div class="form-group"><label><input type="checkbox" name="active" id="mActive"> Active</label></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <button type="button" onclick="closeModal()" class="btn btn-secondary">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+function openModal(id,nom,icone,ordre,active){
+  document.getElementById('modal').style.display='flex';
+  document.getElementById('modalForm').action=`/admin/categories/modifier/${id}`;
+  document.getElementById('mNom').value=nom;
+  document.getElementById('mIcone').value=icone;
+  document.getElementById('mOrdre').value=ordre;
+  document.getElementById('mActive').checked=active==1;
+}
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeModal(); });
+</script>
+{% endblock %}

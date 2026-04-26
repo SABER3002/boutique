@@ -1,0 +1,70 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Commande {{ cmd.ref }}{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h1>🧾 {{ cmd.ref }}</h1>
+  <a href="{{ url_for('admin_commandes') }}" class="btn btn-secondary">← Retour</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+  <div class="form-admin">
+    <h3 style="font-weight:700;margin-bottom:16px">👤 Informations client</h3>
+    <table style="width:100%;border-collapse:collapse">
+      <tr><td style="padding:6px 0;color:var(--text-muted);width:120px">Nom</td><td><strong>{{ cmd.nom }}</strong></td></tr>
+      <tr><td style="padding:6px 0;color:var(--text-muted)">Téléphone</td>
+          <td>
+            <a href="tel:{{ cmd.telephone }}" style="font-weight:700">{{ cmd.telephone }}</a>
+            &nbsp;
+            <a href="https://wa.me/216{{ cmd.telephone }}" target="_blank" style="background:#25D366;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:700">WhatsApp</a>
+          </td>
+      </tr>
+      <tr><td style="padding:6px 0;color:var(--text-muted)">Adresse</td><td>{{ cmd.adresse }}</td></tr>
+      {% if cmd.notes %}<tr><td style="padding:6px 0;color:var(--text-muted)">Notes</td><td style="font-style:italic">{{ cmd.notes }}</td></tr>{% endif %}
+      <tr><td style="padding:6px 0;color:var(--text-muted)">Date</td><td>{{ cmd.created_at }}</td></tr>
+    </table>
+  </div>
+
+  <div class="form-admin">
+    <h3 style="font-weight:700;margin-bottom:16px">📋 Gestion</h3>
+    <div style="margin-bottom:16px">État : <span class="badge badge-{{ cmd.etat }}" style="font-size:14px">{{ cmd.etat|replace('_',' ')|title }}</span></div>
+    <form method="post" action="{{ url_for('admin_changer_etat_commande', cid=cmd.id) }}">
+      <div class="form-group">
+        <label>Changer l'état</label>
+        <select name="etat">
+          <option value="nouvelle"   {{ 'selected' if cmd.etat=='nouvelle' }}>🆕 Nouvelle</option>
+          <option value="confirmee"  {{ 'selected' if cmd.etat=='confirmee' }}>✅ Confirmée</option>
+          <option value="en_cours"   {{ 'selected' if cmd.etat=='en_cours' }}>🚚 En cours</option>
+          <option value="livree"     {{ 'selected' if cmd.etat=='livree' }}>🎉 Livrée</option>
+          <option value="annulee"    {{ 'selected' if cmd.etat=='annulee' }}>❌ Annulée</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Mettre à jour</button>
+    </form>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px"><span>Sous-total</span><span>{{ "%.2f"|format(cmd.total) }} {{ currency }}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px"><span>Livraison</span><span>{{ "%.2f"|format(cmd.frais_livraison) }} {{ currency }}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid var(--border);margin-top:6px;font-size:16px;font-weight:800"><span>Total</span><span>{{ "%.2f"|format(cmd.total + cmd.frais_livraison) }} {{ currency }}</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="form-admin" style="margin-top:20px">
+  <h3 style="font-weight:700;margin-bottom:16px">📦 Articles commandés</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead>
+      <tbody>
+      {% for a in articles %}
+      <tr>
+        <td><strong>{{ a.nom }}</strong></td>
+        <td>{{ a.qty }}</td>
+        <td>{{ "%.2f"|format(a.prix) }} {{ currency }}</td>
+        <td><strong>{{ "%.2f"|format(a.sous_total) }} {{ currency }}</strong></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

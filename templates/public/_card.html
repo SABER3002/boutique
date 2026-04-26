@@ -1,0 +1,34 @@
+{% set prix_aff = p.prix_solde if p.prix_solde else p.prix %}
+{% set remise = ((p.prix - p.prix_solde) / p.prix * 100)|int if p.prix_solde else 0 %}
+<div class="card-produit">
+  <a href="{{ url_for('detail_produit', pid=p.id) }}">
+    <div class="card-img">
+      {% if p.image %}
+      <img src="{{ url_for('product_image', filename=p.image) }}" alt="{{ p.nom }}" loading="lazy">
+      {% else %}
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f1f5f9;font-size:40px">📦</div>
+      {% endif %}
+      {% if p.etat == 'en_arrivage' %}
+      <span class="badge-etat badge-en_arrivage">En arrivage</span>
+      {% endif %}
+      {% if p.prix_solde %}
+      <span class="badge-etat badge-solde" style="top:auto;bottom:8px;left:8px">-{{ remise }}%</span>
+      {% endif %}
+    </div>
+  </a>
+  <div class="card-body">
+    <div class="card-nom">{{ p.nom }}</div>
+    {% if p.cat_nom %}<div class="card-cat">{{ p.cat_nom }}</div>{% endif %}
+    <div class="card-prix">
+      <span class="prix-actuel">{{ "%.2f"|format(prix_aff) }} {{ currency }}</span>
+      {% if p.prix_solde %}
+      <span class="prix-barre">{{ "%.2f"|format(p.prix) }}</span>
+      {% endif %}
+    </div>
+    {% if p.etat == 'en_stock' %}
+    <button class="btn-add" data-pid="{{ p.id }}">🛒 Ajouter</button>
+    {% else %}
+    <button class="btn-add" style="background:var(--warning)" disabled>⏳ En arrivage</button>
+    {% endif %}
+  </div>
+</div>

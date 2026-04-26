@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} – {{ cfg.APP_SLOGAN }}{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<div class="hero">
+  <h1>{{ cfg.APP_NAME }}</h1>
+  <p>{{ cfg.APP_SLOGAN }}</p>
+  <a href="{{ url_for('produits') }}" class="hero-btn">Voir tous les produits →</a>
+</div>
+
+<!-- Catégories -->
+{% if categories %}
+<div class="cats-scroll">
+  <a href="{{ url_for('produits') }}" class="cat-chip">🔍 Tout voir</a>
+  {% for c in categories %}
+  <a href="{{ url_for('produits', cat=c.id) }}" class="cat-chip">{{ c.icone }} {{ c.nom }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Produits Vedettes -->
+{% if vedettes %}
+<div class="section-title">🔥 Populaires <a href="{{ url_for('produits', tri='populaire') }}">Voir tout</a></div>
+<div class="grid-produits" style="margin-bottom:28px">
+  {% for p in vedettes %}{% include 'public/_card.html' %}{% endfor %}
+</div>
+{% endif %}
+
+<!-- Soldes -->
+{% if soldes %}
+<div class="section-title">🏷️ Promotions <a href="{{ url_for('produits', tri='populaire') }}">Voir tout</a></div>
+<div class="grid-produits" style="margin-bottom:28px">
+  {% for p in soldes %}{% include 'public/_card.html' %}{% endfor %}
+</div>
+{% endif %}
+
+<!-- Nouveautés -->
+{% if nouveautes %}
+<div class="section-title">🆕 Nouveautés <a href="{{ url_for('produits', tri='recent') }}">Voir tout</a></div>
+<div class="grid-produits">
+  {% for p in nouveautes %}{% include 'public/_card.html' %}{% endfor %}
+</div>
+{% endif %}
+
+{% if not vedettes and not soldes and not nouveautes %}
+<div style="text-align:center;padding:60px 20px;color:var(--text-muted)">
+  <div style="font-size:48px">📦</div>
+  <p style="margin-top:12px">Aucun produit disponible pour le moment.</p>
+</div>
+{% endif %}
+{% endblock %}

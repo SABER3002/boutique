@@ -1,0 +1,110 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Modifier' if p else 'Ajouter' }} un produit{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h1>{{ '✏️ Modifier' if p else '➕ Ajouter' }} un produit</h1>
+  <a href="{{ url_for('admin_produits') }}" class="btn btn-secondary">← Retour</a>
+</div>
+
+<div class="form-admin">
+  <form method="post" enctype="multipart/form-data">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Nom du produit *</label>
+        <input type="text" name="nom" value="{{ p.nom if p else '' }}" required placeholder="Ex: Smartphone Samsung Galaxy A54">
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Description</label>
+        <textarea name="description" rows="4" placeholder="Décrivez le produit...">{{ p.description if p else '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Prix ({{ currency }}) *</label>
+        <input type="number" name="prix" step="0.001" min="0" value="{{ p.prix if p else '' }}" required placeholder="0.000">
+      </div>
+
+      <div class="form-group">
+        <label>Prix soldé ({{ currency }}) <span style="color:var(--text-muted);font-weight:400">optionnel</span></label>
+        <input type="number" name="prix_solde" step="0.001" min="0" value="{{ p.prix_solde if p and p.prix_solde else '' }}" placeholder="Laisser vide si pas de solde">
+      </div>
+
+      <div class="form-group">
+        <label>Catégorie</label>
+        <select name="categorie_id">
+          <option value="">— Sans catégorie —</option>
+          {% for c in cats %}
+          <option value="{{ c.id }}" {{ 'selected' if p and p.categorie_id == c.id }}>{{ c.icone }} {{ c.nom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>État du stock</label>
+        <select name="etat">
+          <option value="en_stock"    {{ 'selected' if not p or p.etat=='en_stock' }}>✅ En stock</option>
+          <option value="en_arrivage" {{ 'selected' if p and p.etat=='en_arrivage' }}>⏳ En arrivage</option>
+          <option value="hors_stock"  {{ 'selected' if p and p.etat=='hors_stock' }}>❌ Hors stock</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Tags <span style="color:var(--text-muted);font-weight:400">(séparés par des virgules)</span></label>
+        <input type="text" name="tags" value="{{ p.tags if p else '' }}" placeholder="Ex: samsung, téléphone, android, 4G">
+        <small style="color:var(--text-muted);font-size:12px">Les tags améliorent la recherche et les recommandations</small>
+      </div>
+
+      <div class="form-group">
+        <label>Image principale</label>
+        {% if p and p.image %}
+        <div style="margin-bottom:10px">
+          <img src="{{ url_for('product_image', filename=p.image) }}" class="img-preview" alt="Image actuelle">
+          <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Image actuelle</div>
+        </div>
+        {% endif %}
+        <input type="file" name="image" accept="image/*" onchange="previewImg(this,'mainPreview')">
+        <img id="mainPreview" src="" alt="" style="display:none;width:100px;height:100px;object-fit:cover;border-radius:10px;margin-top:8px;border:2px solid var(--border)">
+      </div>
+
+      <div class="form-group">
+        <label>Images supplémentaires</label>
+        {% if images_sup is defined and images_sup %}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          {% for img in images_sup %}
+          <div style="position:relative">
+            <img src="{{ url_for('product_image', filename=img) }}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid var(--border)">
+            <label style="position:absolute;top:-6px;right:-6px;background:var(--danger);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px">
+              <input type="checkbox" name="del_img" value="{{ img }}" style="display:none" onchange="this.parentElement.style.opacity=this.checked?'0.4':'1'">×
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+        <small style="color:var(--text-muted);font-size:12px">Cochez × pour supprimer une image</small>
+        {% endif %}
+        <input type="file" name="images_sup" accept="image/*" multiple style="margin-top:8px">
+        <small style="color:var(--text-muted);font-size:12px">Sélectionnez plusieurs fichiers (Ctrl+clic)</small>
+      </div>
+
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:24px">
+      <button type="submit" class="btn btn-primary" style="padding:11px 28px">
+        {{ '💾 Enregistrer les modifications' if p else '➕ Ajouter le produit' }}
+      </button>
+      <a href="{{ url_for('admin_produits') }}" class="btn btn-secondary" style="padding:11px 20px">Annuler</a>
+    </div>
+  </form>
+</div>
+
+<script>
+function previewImg(input, previewId) {
+  const preview = document.getElementById(previewId);
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

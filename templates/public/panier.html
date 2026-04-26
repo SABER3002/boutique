@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Mon Panier – {{ app_name }}{% endblock %}
+{% block content %}
+
+<div class="section-title">🛒 Mon Panier</div>
+
+{% if items %}
+{% for item in items %}
+<div class="panier-item">
+  {% if item.produit.image %}
+  <img class="panier-img" src="{{ url_for('product_image', filename=item.produit.image) }}" alt="{{ item.produit.nom }}">
+  {% else %}
+  <div class="panier-img" style="background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:28px;border-radius:10px">📦</div>
+  {% endif %}
+  <div class="panier-info">
+    <div class="panier-nom">{{ item.produit.nom }}</div>
+    <div class="panier-prix">{{ "%.2f"|format(item.prix) }} {{ currency }} × {{ item.qty }} = <strong>{{ "%.2f"|format(item.sous_total) }} {{ currency }}</strong></div>
+    <form method="post" action="{{ url_for('modifier_panier') }}" class="panier-actions">
+      <input type="hidden" name="produit_id" value="{{ item.produit.id }}">
+      <button type="submit" name="qty" value="{{ [item.qty-1, 0]|max }}" class="qty-btn">−</button>
+      <span style="font-weight:700;min-width:24px;text-align:center">{{ item.qty }}</span>
+      <button type="submit" name="qty" value="{{ item.qty+1 }}" class="qty-btn">+</button>
+      <button type="submit" name="qty" value="0" class="btn btn-danger btn-sm" style="margin-left:auto">🗑</button>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+<div class="recap-box">
+  <div class="recap-row"><span>Sous-total</span><span>{{ "%.2f"|format(total) }} {{ currency }}</span></div>
+  <div class="recap-row"><span>Frais de livraison</span><span>{% if frais > 0 %}{{ "%.2f"|format(frais) }} {{ currency }}{% else %}🎁 Gratuit{% endif %}</span></div>
+  {% if frais == 0 and cfg.FREE_DELIVERY_THRESHOLD > 0 %}
+  <div style="font-size:12px;color:var(--success);margin-top:4px">✅ Livraison gratuite débloquée !</div>
+  {% elif cfg.FREE_DELIVERY_THRESHOLD > 0 and frais > 0 %}
+  <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Ajoutez {{ "%.2f"|format(cfg.FREE_DELIVERY_THRESHOLD - total) }} {{ currency }} pour la livraison gratuite</div>
+  {% endif %}
+  <div class="recap-row recap-total"><span>Total</span><span>{{ "%.2f"|format(grand_total) }} {{ currency }}</span></div>
+  <a href="{{ url_for('commander') }}" class="btn-commander" style="display:block;text-align:center;margin-top:16px;text-decoration:none">✅ Passer la commande</a>
+  <a href="{{ url_for('vider_panier') }}" onclick="return confirm('Vider le panier ?')" style="display:block;text-align:center;margin-top:10px;font-size:13px;color:var(--danger)">🗑 Vider le panier</a>
+</div>
+
+{% else %}
+<div style="text-align:center;padding:60px 20px;color:var(--text-muted)">
+  <div style="font-size:56px">🛒</div>
+  <p style="margin-top:14px;font-size:16px">Votre panier est vide.</p>
+  <a href="{{ url_for('produits') }}" class="btn btn-primary" style="margin-top:16px;display:inline-block">Commencer vos achats</a>
+</div>
+{% endif %}
+{% endblock %}

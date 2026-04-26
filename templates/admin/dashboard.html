@@ -1,0 +1,65 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h1>📊 Tableau de bord</h1>
+</div>
+
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.nb_produits }}</div>
+    <div class="stat-lbl">Produits actifs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.nb_categories }}</div>
+    <div class="stat-lbl">Catégories</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" style="color:var(--danger)">{{ stats.nouvelles }}</div>
+    <div class="stat-lbl">Nouvelles commandes</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val">{{ stats.nb_commandes }}</div>
+    <div class="stat-lbl">Total commandes</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" style="color:var(--success)">{{ "%.0f"|format(stats.ca_total) }}</div>
+    <div class="stat-lbl">CA Total ({{ currency }})</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-val" style="color:var(--warning)">{{ stats.hors_stock }}</div>
+    <div class="stat-lbl">Hors stock</div>
+  </div>
+</div>
+
+<div class="admin-topbar" style="margin-top:24px">
+  <h2 style="font-size:18px;font-weight:700">🧾 Dernières commandes</h2>
+  <a href="{{ url_for('admin_commandes') }}" class="btn btn-primary btn-sm">Voir tout</a>
+</div>
+
+{% if stats.hors_stock > 0 %}
+<div class="alert alert-warning" style="margin-bottom:16px">
+  ⚠️ {{ stats.hors_stock }} produit(s) hors stock. <a href="{{ url_for('admin_produits', etat='hors_stock') }}">Gérer</a>
+</div>
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Réf.</th><th>Client</th><th>Total</th><th>État</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for c in derniers_cmds %}
+    <tr>
+      <td><strong>{{ c.ref }}</strong></td>
+      <td>{{ c.nom }}</td>
+      <td>{{ "%.2f"|format(c.total + c.frais_livraison) }} {{ currency }}</td>
+      <td><span class="badge badge-{{ c.etat }}">{{ c.etat|replace('_',' ')|title }}</span></td>
+      <td style="font-size:12px;color:var(--text-muted)">{{ c.created_at[:16] }}</td>
+      <td><a href="{{ url_for('admin_detail_commande', cid=c.id) }}" class="btn btn-secondary btn-sm">Voir</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">Aucune commande</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

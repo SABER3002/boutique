@@ -1,0 +1,7 @@
+# Create the file and add these lines
+.venv/
+venv/
+__pycache__/
+*.pyc
+instance/
+.env

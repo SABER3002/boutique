@@ -1,0 +1,38 @@
+# ============================================================
+#  FICHIER DE CONFIGURATION - MODIFIEZ CES VARIABLES
+# ============================================================
+
+# --- WhatsApp ---
+WHATSAPP_NUMBER = "21621335113"   # Numéro WhatsApp admin (avec indicatif pays, sans +)
+WHATSAPP_MESSAGE_TEMPLATE = "🛍️ *Nouvelle Commande*\n\n*Nom:* {nom}\n*Téléphone:* {telephone}\n*Adresse:* {adresse}\n\n*Articles:*\n{articles}\n\n*Total:* {total} TND"
+
+# --- Application ---
+APP_NAME = "Ma Boutique"          # Nom de votre boutique (affiché partout)
+APP_SLOGAN = "Votre boutique en ligne"  # Slogan affiché sur la page d'accueil
+APP_CURRENCY = "TND"              # Devise (TND, EUR, USD, ...)
+APP_CURRENCY_SYMBOL = "DT"       # Symbole affiché (DT, €, $, ...)
+
+# --- Contact Admin ---
+ADMIN_EMAIL = "admin@boutique.com"
+ADMIN_PHONE = "21600000000"
+
+# --- Pagination ---
+PRODUCTS_PER_PAGE = 12            # Nombre de produits par page
+
+# --- Upload Images ---
+MAX_IMAGE_SIZE_MB = 5             # Taille max image en MB
+ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
+
+# --- Sécurité ---
+SECRET_KEY = "changez-cette-cle-secrete-en-production-2024"  # IMPORTANT: changez cette clé!
+ADMIN_USERNAME = "admin@123"
+ADMIN_PASSWORD = "admin@123"       # IMPORTANT: changez ce mot de passe!
+
+# --- Livraison ---
+DELIVERY_FEE = 7.0                # Frais de livraison en TND (0 = gratuit)
+FREE_DELIVERY_THRESHOLD = 100.0   # Montant minimum pour livraison gratuite (0 = jamais gratuit)
+
+# --- Réseaux Sociaux (optionnel, laisser vide si non utilisé) ---
+FACEBOOK_URL = ""
+INSTAGRAM_URL = ""
+TIKTOK_URL = ""

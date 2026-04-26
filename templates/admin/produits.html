@@ -1,0 +1,86 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Produits{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h1>📦 Produits ({{ total }})</h1>
+  <a href="{{ url_for('admin_ajouter_produit') }}" class="btn btn-primary">+ Ajouter un produit</a>
+</div>
+
+<!-- Filtres -->
+<div class="form-admin" style="margin-bottom:16px;padding:14px">
+  <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+    <div class="form-group">
+      <label>Recherche</label>
+      <input type="text" name="q" value="{{ q }}" placeholder="Nom, tag...">
+    </div>
+    <div class="form-group">
+      <label>Catégorie</label>
+      <select name="cat">
+        <option value="">Toutes</option>
+        {% for c in cats %}<option value="{{ c.id }}" {% if cat==c.id %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>État</label>
+      <select name="etat">
+        <option value="">Tous</option>
+        <option value="en_stock"    {% if etat=='en_stock'    %}selected{% endif %}>✅ En stock</option>
+        <option value="en_arrivage" {% if etat=='en_arrivage' %}selected{% endif %}>⏳ En arrivage</option>
+        <option value="hors_stock"  {% if etat=='hors_stock'  %}selected{% endif %}>❌ Hors stock</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Filtrer</button>
+    <a href="{{ url_for('admin_produits') }}" class="btn btn-secondary btn-sm">Reset</a>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Photo</th><th>Nom</th><th>Catégorie</th><th>Prix</th><th>Solde</th><th>État</th><th>Vues</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for p in prods %}
+    <tr>
+      <td>
+        {% if p.image %}<img class="td-img" src="{{ url_for('product_image', filename=p.image) }}" alt="">
+        {% else %}<span style="font-size:22px">📦</span>{% endif %}
+      </td>
+      <td><strong>{{ p.nom }}</strong></td>
+      <td>{{ p.cat_nom or '—' }}</td>
+      <td>{{ "%.2f"|format(p.prix) }} {{ currency }}</td>
+      <td>{% if p.prix_solde %}<span style="color:var(--danger)">{{ "%.2f"|format(p.prix_solde) }}</span>{% else %}—{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin_changer_etat', pid=p.id) }}" style="display:flex;gap:4px">
+          <select name="etat" onchange="this.form.submit()" style="font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid var(--border)">
+            <option value="en_stock"    {% if p.etat=='en_stock'    %}selected{% endif %}>✅ En stock</option>
+            <option value="en_arrivage" {% if p.etat=='en_arrivage' %}selected{% endif %}>⏳ Arrivage</option>
+            <option value="hors_stock"  {% if p.etat=='hors_stock'  %}selected{% endif %}>❌ Hors stock</option>
+          </select>
+        </form>
+      </td>
+      <td>{{ p.vues }}</td>
+      <td style="white-space:nowrap">
+        <a href="{{ url_for('admin_modifier_produit', pid=p.id) }}" class="btn btn-secondary btn-sm">✏️</a>
+        <form method="post" action="{{ url_for('admin_supprimer_produit', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Supprimer ?')">
+          <button class="btn btn-danger btn-sm">🗑</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">Aucun produit</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if nb_pages > 1 %}
+<div class="pagination" style="margin-top:16px">
+  {% if page > 1 %}<a class="page-btn" href="?page={{ page-1 }}&q={{ q }}&cat={{ cat or '' }}&etat={{ etat }}">‹</a>{% endif %}
+  {% for i in range(1, nb_pages+1) %}
+    {% if i == page %}<span class="page-btn active">{{ i }}</span>
+    {% else %}<a class="page-btn" href="?page={{ i }}&q={{ q }}&cat={{ cat or '' }}&etat={{ etat }}">{{ i }}</a>{% endif %}
+  {% endfor %}
+  {% if page < nb_pages %}<a class="page-btn" href="?page={{ page+1 }}&q={{ q }}&cat={{ cat or '' }}&etat={{ etat }}">›</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

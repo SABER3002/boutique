@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Commander – {{ app_name }}{% endblock %}
+{% block content %}
+
+<div class="section-title">📋 Finaliser la commande</div>
+
+<!-- Résumé -->
+<div class="recap-box" style="margin-bottom:16px">
+  {% for item in items %}
+  <div class="recap-row" style="border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px">
+    <span>{{ item.produit.nom }} × {{ item.qty }}</span>
+    <span>{{ "%.2f"|format(item.sous_total) }} {{ currency }}</span>
+  </div>
+  {% endfor %}
+  <div class="recap-row"><span>Livraison</span><span>{% if frais > 0 %}{{ "%.2f"|format(frais) }} {{ currency }}{% else %}Gratuite{% endif %}</span></div>
+  <div class="recap-row recap-total"><span>Total</span><span>{{ "%.2f"|format(grand_total) }} {{ currency }}</span></div>
+</div>
+
+<!-- Formulaire -->
+<div class="form-commande">
+  <form method="post">
+    <div class="form-group">
+      <label>👤 Nom complet *</label>
+      <input type="text" name="nom" placeholder="Votre nom et prénom" required value="{{ request.form.get('nom','') }}">
+    </div>
+    <div class="form-group">
+      <label>📞 Numéro de téléphone * (8 chiffres)</label>
+      <input type="tel" name="telephone" placeholder="Ex: 55123456" maxlength="8" pattern="[0-9]{8}"
+             value="{{ request.form.get('telephone','') }}" required>
+      <small style="color:var(--text-muted);font-size:12px">Format: 8 chiffres tunisien (ex: 55123456)</small>
+    </div>
+    <div class="form-group">
+      <label>📍 Adresse de livraison *</label>
+      <textarea name="adresse" rows="3" placeholder="Rue, ville, gouvernorat..." required>{{ request.form.get('adresse','') }}</textarea>
+    </div>
+    <div class="form-group">
+      <label>📝 Notes (optionnel)</label>
+      <textarea name="notes" rows="2" placeholder="Instructions particulières...">{{ request.form.get('notes','') }}</textarea>
+    </div>
+    <button type="submit" class="btn-commander">✅ Confirmer la commande</button>
+  </form>
+</div>
+{% endblock %}

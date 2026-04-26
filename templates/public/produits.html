@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Produits – {{ app_name }}{% endblock %}
+{% block content %}
+
+<div class="section-title" style="margin-bottom:14px">
+  📦 Produits
+  <span style="font-size:13px;color:var(--text-muted);font-weight:400;margin-left:8px">{{ total }} résultat(s)</span>
+</div>
+
+<!-- Filtres -->
+<div class="filtres">
+  <form method="get">
+    <div class="form-group">
+      <label>Catégorie</label>
+      <select name="cat" onchange="this.form.submit()">
+        <option value="">Toutes</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if cat_id==c.id %}selected{% endif %}>{{ c.icone }} {{ c.nom }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>État</label>
+      <select name="etat" onchange="this.form.submit()">
+        <option value="">Tous</option>
+        <option value="en_stock"    {% if etat_filtre=='en_stock'    %}selected{% endif %}>✅ En stock</option>
+        <option value="en_arrivage" {% if etat_filtre=='en_arrivage' %}selected{% endif %}>⏳ En arrivage</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Prix min ({{ currency }})</label>
+      <input type="number" name="prix_min" value="{{ prix_min or '' }}" step="0.5" min="0">
+    </div>
+    <div class="form-group">
+      <label>Prix max ({{ currency }})</label>
+      <input type="number" name="prix_max" value="{{ prix_max or '' }}" step="0.5" min="0">
+    </div>
+    <div class="form-group">
+      <label>Trier par</label>
+      <select name="tri" onchange="this.form.submit()">
+        <option value="recent"    {% if tri=='recent'    %}selected{% endif %}>🆕 Récents</option>
+        <option value="populaire" {% if tri=='populaire' %}selected{% endif %}>🔥 Populaires</option>
+        <option value="prix_asc"  {% if tri=='prix_asc'  %}selected{% endif %}>💰 Prix ↑</option>
+        <option value="prix_desc" {% if tri=='prix_desc' %}selected{% endif %}>💰 Prix ↓</option>
+      </select>
+    </div>
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    <button type="submit" class="btn btn-primary">Filtrer</button>
+    <a href="{{ url_for('produits') }}" class="btn btn-secondary">Réinitialiser</a>
+  </form>
+</div>
+
+<!-- Grille -->
+{% if produits %}
+<div class="grid-produits">
+  {% for p in produits %}{% include 'public/_card.html' %}{% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if nb_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+  <a class="page-btn" href="?page={{ page-1 }}&cat={{ cat_id or '' }}&q={{ q }}&tri={{ tri }}&etat={{ etat_filtre }}&prix_min={{ prix_min or '' }}&prix_max={{ prix_max or '' }}">‹</a>
+  {% endif %}
+  {% for i in range(1, nb_pages+1) %}
+    {% if i == page %}
+    <span class="page-btn active">{{ i }}</span>
+    {% elif i <= 2 or i >= nb_pages-1 or (i >= page-2 and i <= page+2) %}
+    <a class="page-btn" href="?page={{ i }}&cat={{ cat_id or '' }}&q={{ q }}&tri={{ tri }}&etat={{ etat_filtre }}&prix_min={{ prix_min or '' }}&prix_max={{ prix_max or '' }}">{{ i }}</a>
+    {% elif i == 3 or i == nb_pages-2 %}
+    <span style="padding:0 4px;color:var(--text-muted)">…</span>
+    {% endif %}
+  {% endfor %}
+  {% if page < nb_pages %}
+  <a class="page-btn" href="?page={{ page+1 }}&cat={{ cat_id or '' }}&q={{ q }}&tri={{ tri }}&etat={{ etat_filtre }}&prix_min={{ prix_min or '' }}&prix_max={{ prix_max or '' }}">›</a>
+  {% endif %}
+  <span class="page-info">Page {{ page }} / {{ nb_pages }}</span>
+</div>
+{% endif %}
+
+{% else %}
+<div style="text-align:center;padding:60px 20px;color:var(--text-muted)">
+  <div style="font-size:48px">🔍</div>
+  <p style="margin-top:12px">Aucun produit trouvé.</p>
+  <a href="{{ url_for('produits') }}" class="btn btn-primary" style="margin-top:12px;display:inline-block">Voir tous les produits</a>
+</div>
+{% endif %}
+{% endblock %}

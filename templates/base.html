@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>{% block title %}{{ app_name }}{% endblock %}</title>
+<meta name="description" content="{{ cfg.APP_SLOGAN }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ── Top Bar ── -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="brand-icon">🛍️</span>
+      <span class="brand-name">{{ app_name }}</span>
+    </a>
+    <!-- Recherche -->
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Rechercher un produit..." autocomplete="off">
+      <span class="search-icon">🔍</span>
+      <div id="searchResults" class="search-dropdown hidden"></div>
+    </div>
+    <!-- Panier desktop -->
+    <a href="{{ url_for('panier') }}" class="cart-btn desktop-only">
+      🛒 <span class="cart-badge" id="cartBadge">{{ nb_panier }}</span>
+    </a>
+  </div>
+</header>
+
+<!-- ── Messages Flash ── -->
+<div class="flash-zone">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for cat, msg in messages %}
+<div class="alert alert-{{ cat }}">{{ msg }} <button onclick="this.parentElement.remove()">×</button></div>
+{% endfor %}
+{% endwith %}
+</div>
+
+<!-- ── Content ── -->
+<main class="main-content">
+{% block content %}{% endblock %}
+</main>
+
+<!-- ── Bottom Navigation (Mobile) ── -->
+<nav class="bottom-nav">
+  <a href="{{ url_for('index') }}" class="bnav-item {% if request.endpoint=='index' %}active{% endif %}">
+    <span class="bnav-icon">🏠</span><span class="bnav-label">Accueil</span>
+  </a>
+  <a href="{{ url_for('produits') }}" class="bnav-item {% if request.endpoint in ('produits','detail_produit') %}active{% endif %}">
+    <span class="bnav-icon">📦</span><span class="bnav-label">Produits</span>
+  </a>
+  <a href="{{ url_for('panier') }}" class="bnav-item cart-nav {% if request.endpoint=='panier' %}active{% endif %}">
+    <span class="bnav-icon">🛒<span class="bnav-badge" id="cartBadgeMobile">{{ nb_panier }}</span></span>
+    <span class="bnav-label">Panier</span>
+  </a>
+  <a href="{{ url_for('commander') }}" class="bnav-item {% if request.endpoint=='commander' %}active{% endif %}">
+    <span class="bnav-icon">📋</span><span class="bnav-label">Commander</span>
+  </a>
+</nav>
+
+<div class="bottom-spacer"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
