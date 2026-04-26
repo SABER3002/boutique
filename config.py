@@ -23,10 +23,12 @@ PRODUCTS_PER_PAGE = 12            # Nombre de produits par page
 MAX_IMAGE_SIZE_MB = 5             # Taille max image en MB
 ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
 
+import os
+
 # --- Sécurité ---
 SECRET_KEY = "changez-cette-cle-secrete-en-production-2024"  # IMPORTANT: changez cette clé!
-ADMIN_USERNAME = "SABER@123"
-ADMIN_PASSWORD = "admin@0123"       # IMPORTANT: changez ce mot de passe!
+ADMIN_USERNAME = "admin@123"
+ADMIN_PASSWORD = "admin@123"       # IMPORTANT: changez ce mot de passe!
 
 # --- Livraison ---
 DELIVERY_FEE = 7.0                # Frais de livraison en TND (0 = gratuit)
