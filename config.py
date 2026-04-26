@@ -26,9 +26,10 @@ ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
 import os
 
 # --- Sécurité ---
-SECRET_KEY = "changez-cette-cle-secrete-en-production-2024"  # IMPORTANT: changez cette clé!
-ADMIN_USERNAME = "admin@123"
-ADMIN_PASSWORD = "admin@123"       # IMPORTANT: changez ce mot de passe!
+# Use os.getenv to fetch values from the environment, with a fallback for local testing
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-key-for-local-only") 
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin_default")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "password_default")
 
 # --- Livraison ---
 DELIVERY_FEE = 7.0                # Frais de livraison en TND (0 = gratuit)
